@@ -1,0 +1,39 @@
+
+This guide helps you tune the Kp, Ki, and Kd values for your specific platform.
+Starting Point
+Open main.ino and find these lines:
+cppfloat Kp = 3.0;
+float Ki = 0.05;
+float Kd = 1.5;
+Step-by-Step Tuning Method (Ziegler-Nichols Manual)
+Step 1 — Tune Kp first (set Ki=0, Kd=0)
+
+Start with Kp = 1.0
+Increase slowly until the platform oscillates back and forth steadily
+Note this value as Ku (ultimate gain)
+Set Kp = Ku / 2
+
+Step 2 — Add Kd to reduce overshoot
+
+Increase Kd gradually from 0
+Stop when oscillation is damped and response is smooth
+Too high Kd = jittery/noisy behaviour
+
+Step 3 — Add Ki to fix steady-state drift
+
+Increase Ki very slowly from 0
+Stop when the ball holds position without drifting
+Too high Ki = slow oscillation (windup)
+
+Symptom → Fix Table
+SymptomFixBall oscillates wildlyDecrease KpPlatform responds too slowlyIncrease KpBall drifts slowly off centerIncrease KiBall overshoots and bouncesIncrease KdJittery / noisy servo movementDecrease KdSlow hunting oscillationDecrease Ki
+Reading the Serial Monitor
+Connect at 9600 baud. Output format:
+Setpoint(cm), Distance(cm), PID_Output, Servo_Angle
+15.00, 14.23, 5.43, 95
+15.00, 15.01, -0.21, 90
+15.00, 15.78, -8.12, 82
+Plot these values using Arduino Serial Plotter (Tools → Serial Plotter)
+for a live graph of your PID response — makes tuning much easier.
+Recommended Starting Values by Platform Size
+Platform SizeKpKiKdSmall (< 20cm)2.00.031.0Medium (20–40cm)3.00.051.5Large (> 40cm)4.50.082.0
